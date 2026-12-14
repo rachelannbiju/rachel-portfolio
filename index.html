@@ -770,13 +770,16 @@ const PEEK = [
  '<g class="paper" style="--r:-4deg"><rect x="12" y="6" width="40" height="24" rx="2.5" fill="#fff8e6" stroke="#f1e2bd"/><path d="M13 7.5l19 13 19-13" fill="none" stroke="#e8d3a2" stroke-width="1.5" stroke-linejoin="round"/><path d="M32 23.8c-2.8-1.8-4.4-3.3-4.4-5.1a2.3 2.3 0 014.4-1 2.3 2.3 0 014.4 1c0 1.8-1.6 3.3-4.4 5.1z" fill="#ff5d8f"/></g>'
 ];
 const folderSvg = i => '<svg class="mfold" width="64" height="52" viewBox="0 0 64 52" aria-hidden="true"><defs><linearGradient id="fbk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5bb5f7"/><stop offset="1" stop-color="#2f8fe6"/></linearGradient><linearGradient id="ffr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3dbff"/><stop offset="1" stop-color="#5ab3f6"/></linearGradient></defs><path d="M3 9.5A4.5 4.5 0 017.5 5h15.2a4 4 0 012.9 1.2l3.2 3.3h27.7A4.5 4.5 0 0161 14v28a4.5 4.5 0 01-4.5 4.5h-49A4.5 4.5 0 013 42z" fill="url(#fbk)"/>' + PEEK[i] + '<path d="M3 17.5A3.5 3.5 0 016.5 14h51a3.5 3.5 0 013.5 3.5V43a4.5 4.5 0 01-4.5 4.5h-49A4.5 4.5 0 013 43z" fill="url(#ffr)"/><path d="M6.5 15h51" stroke="#d2efff" stroke-width="1.2" stroke-linecap="round"/></svg>';
+/* email: open Gmail's compose window in a new tab (works without a mail app) and copy the address too */
+const GMAIL = (su, body) => 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(EMAIL) + (su ? '&su=' + encodeURIComponent(su) : '') + (body ? '&body=' + encodeURIComponent(body) : '');
+const copyEmail = () => { try { navigator.clipboard.writeText(EMAIL); toast('Email copied: ' + EMAIL); } catch (x) {} };
 const F = [
  {n:'Resume', s:'opens my CV', h:RESUME, miss:'Resume coming very soon!'},
  {n:'LinkedIn', s:'let\'s connect', h:LINKEDIN, miss:'LinkedIn link coming soon!'},
- {n:'Email', s:EMAIL || 'drop me a mail', h:EMAIL ? 'mailto:' + EMAIL : '', miss:'Email coming soon!'}
+ {n:'Email', s:EMAIL || 'drop me a mail', h:EMAIL ? GMAIL() : '', miss:'Email coming soon!'}
 ];
 document.getElementById('folders').innerHTML = F.map((f, i) => `<a href="${esc(f.h || '#')}" data-i="${i}" ${f.h && f.h.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${folderSvg(i)}<b>${f.n}</b><small>${esc(f.s)}</small></a>`).join('');
-document.querySelectorAll('#folders a').forEach(a => a.addEventListener('click', e => { const f = F[a.dataset.i]; if (!f.h) { e.preventDefault(); toast(f.miss); } }));
+document.querySelectorAll('#folders a').forEach(a => a.addEventListener('click', e => { const f = F[a.dataset.i]; if (!f.h) { e.preventDefault(); toast(f.miss); return; } if (f.n === 'Email') copyEmail(); }));
 const rt = document.getElementById('resumeTop'); rt.setAttribute('href', RESUME || '#'); rt.addEventListener('click', e => { if (!RESUME) { e.preventDefault(); toast('Resume coming very soon!'); } });
 
 const thread = document.getElementById('thread');
@@ -785,8 +788,8 @@ document.getElementById('send').addEventListener('submit', e => {
  const inp = document.getElementById('msg'); const t = inp.value.trim(); if (!t) return;
  const d = document.createElement('div'); d.className = 'them'; d.textContent = t; thread.appendChild(d); inp.value = '';
  const r = document.createElement('div'); r.className = 'me';
- r.textContent = EMAIL ? 'Ooh love it! Hit send in your email and I\'ll reply fast.' : 'Ooh love it! My email goes up here very soon, so check back.';
- setTimeout(() => { thread.appendChild(r); thread.scrollTop = thread.scrollHeight; if (EMAIL) location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Hi Rachel!') + '&body=' + encodeURIComponent(t); }, 600);
+ r.textContent = EMAIL ? 'Ooh love it! Hit send in the email that just opened and I\'ll reply fast.' : 'Ooh love it! My email goes up here very soon, so check back.';
+ setTimeout(() => { thread.appendChild(r); thread.scrollTop = thread.scrollHeight; if (EMAIL) { copyEmail(); window.open(GMAIL('Hi Rachel!', t), '_blank', 'noopener'); } }, 600);
  thread.scrollTop = thread.scrollHeight;
 });
 
